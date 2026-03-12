@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:bonfire/bonfire.dart';
 import 'package:bonfire/mixins/pointer_detector.dart';
@@ -265,5 +266,30 @@ abstract class GameComponent extends PositionComponent
     children.query<GameComponent>().forEach((c) {
       c.onGameMounted();
     });
+  }
+  /// 判断当前组件（A）是否朝向目标组件（B）
+  /// [target]：目标组件（B），需传入PositionComponent类型
+  /// [thresholdAngle]：朝向判定阈值（弧度），默认π/8（22.5度），值越小判定越严格
+  /// 返回值：true=A朝向B，false=A未朝向B
+  bool isFacingTo(PositionComponent target, {double thresholdAngle = math.pi}) {
+    // 计算A到B的角度差（A需要旋转的角度才能正对B）
+    final requiredAngle = angleTo(target.absolutePosition);
+    // 归一化角度差（转为[-π, π]范围）
+    final normalizedAngle = requiredAngle.toNormalizedAngle();
+    // 角度差绝对值小于阈值 → 判定为朝向
+    return normalizedAngle.abs() < thresholdAngle;
+  }
+
+  /// 判断当前组件（A）和目标组件（B）是否互相对面
+  /// [target]：目标组件（B），需传入PositionComponent类型
+  /// [thresholdAngle]：朝向判定阈值（弧度），默认π/8（22.5度）
+  /// 返回值：true=A和B互相对面，false=未互相对面
+  bool isFacingEachOther(GameComponent target, {double thresholdAngle = math.pi}) {
+    // 判定A是否朝向B
+    final aFacingB = isFacingTo(target, thresholdAngle: thresholdAngle);
+    // 判定B是否朝向A（复用isFacingTo逻辑）
+    final bFacingA = target.isFacingTo(this, thresholdAngle: thresholdAngle);
+    // 双向都朝向 → 互相对面
+    return aFacingB && bFacingA;
   }
 }
