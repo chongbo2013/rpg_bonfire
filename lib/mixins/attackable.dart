@@ -30,10 +30,6 @@ mixin Attackable on GameComponent {
     _life = life;
     _maxLife = life;
   }
-  void setMaxLife(double maxLife){
-    _maxLife =  maxLife;
-    _verifyLimitsLife();
-  }
 
   /// Increase life
   void addLife(double life) {

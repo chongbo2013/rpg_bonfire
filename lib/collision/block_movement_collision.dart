@@ -18,47 +18,34 @@ enum BodyType {
 mixin BlockMovementCollision on Movement {
   BodyType _bodyType = BodyType.dynamic;
   bool _blockMovementCollisionEnabled = true;
-  // 新增：动态物体互相推动的控制开关，默认true（保持原有逻辑）
-  bool _enableDynamicPush = true;
-  bool _enableEnemyDynamicPush = true;
   bool get blockMovementCollisionEnabled => _blockMovementCollisionEnabled;
   final Map<BlockMovementCollision, CollisionData> _collisionsResolution = {};
   CollisionData? _lastCollisionData;
   CollisionData? get lastCollisionData => _lastCollisionData;
 
-  /// 新增参数 [enableDynamicPush]：控制动态物体是否互相推动，默认true（原有逻辑）
-  void setupBlockMovementCollision({
-    bool? enabled,
-    BodyType? bodyType,
-    bool? enableDynamicPush, // 新增参数
-    bool? enableEnemyDynamicPush, // 新增参数
-  }) {
+  void setupBlockMovementCollision({bool? enabled, BodyType? bodyType}) {
     _bodyType = bodyType ?? _bodyType;
     _blockMovementCollisionEnabled = enabled ?? _blockMovementCollisionEnabled;
-    _enableDynamicPush = enableDynamicPush ?? _enableDynamicPush; // 赋值开关变量
-    _enableEnemyDynamicPush= enableEnemyDynamicPush ?? _enableEnemyDynamicPush; // 敌人碰到敌人则开启push避免卡住
   }
 
-  BodyType get bodyType => _bodyType;
-
   void setCollisionResolution(
-      BlockMovementCollision other,
-      CollisionData data,
-      ) {
+    BlockMovementCollision other,
+    CollisionData data,
+  ) {
     _collisionsResolution[other] = data;
   }
 
   bool onBlockMovement(
-      Set<Vector2> intersectionPoints,
-      GameComponent other,
-      ) {
+    Set<Vector2> intersectionPoints,
+    GameComponent other,
+  ) {
     return true;
   }
 
   void onBlockedMovement(
-      PositionComponent other,
-      CollisionData collisionData,
-      ) {
+    PositionComponent other,
+    CollisionData collisionData,
+  ) {
     _lastCollisionData = collisionData;
 
     if (_bodyType.isDynamic) {
@@ -68,18 +55,9 @@ mixin BlockMovementCollision on Movement {
         depth += 0.08;
       }
 
-      // 关键修改1：根据 _enableDynamicPush 控制动态物体碰撞逻辑
+      correction = -collisionData.normal * depth;
       if ((other is BlockMovementCollision) && other._bodyType.isDynamic) {
-        if (_enableDynamicPush||(_enableEnemyDynamicPush&&other is Enemy&&this is Enemy)) {
-          // 开关为true（默认）：保持原有逻辑，分摊修正量，互相推动
-          correction = -collisionData.normal * depth / 2;
-        } else {
-          // 开关为false：修正量为0，互相推不动
-          correction = Vector2.zero();
-        }
-      } else {
-        // 与静态物体碰撞：正常修正（不受开关影响）
-        correction = -collisionData.normal * depth;
+        correction = -collisionData.normal * depth / 2;
       }
 
       correctPositionFromCollision(position + correction);
@@ -89,25 +67,12 @@ mixin BlockMovementCollision on Movement {
   }
 
   Vector2 getVelocityReflection(
-      PositionComponent other,
-      CollisionData data,
-      ) {
+    PositionComponent other,
+    CollisionData data,
+  ) {
     if (_bodyType.isStatic) {
       return velocity;
     }
-
-    // 关键修改2：根据 _enableDynamicPush 控制速度反射逻辑
-    if (other is BlockMovementCollision && other._bodyType.isDynamic) {
-      if (_enableDynamicPush||(_enableEnemyDynamicPush&&other is Enemy&&this is Enemy)) {
-        // 开关为true（默认）：保持原有速度反射逻辑，互相传递速度
-        return data.normal * velocity.dot(data.normal);
-      } else {
-        // 开关为false：完全抵消沿碰撞法线的速度，互相推不动
-        return data.normal * velocity.dot(data.normal).abs();
-      }
-    }
-
-    // 与静态物体碰撞：正常速度反射（不受开关影响）
     return data.normal * velocity.dot(data.normal);
   }
 
@@ -198,10 +163,10 @@ mixin BlockMovementCollision on Movement {
   }
 
   ({Vector2 normal, double depth}) _intersectPolygons(
-      ShapeHitbox shapeA,
-      ShapeHitbox shapeB,
-      PositionComponent other,
-      ) {
+    ShapeHitbox shapeA,
+    ShapeHitbox shapeB,
+    PositionComponent other,
+  ) {
     var normal = Vector2.zero();
     var depth = double.maxFinite;
 
@@ -238,11 +203,11 @@ mixin BlockMovementCollision on Movement {
   }
 
   ({Vector2 normal, double depth}) _intersectCirclePolygon(
-      ShapeHitbox shapeA,
-      CircleHitbox shapeB,
-      PositionComponent other, {
-        bool inverted = false,
-      }) {
+    ShapeHitbox shapeA,
+    CircleHitbox shapeB,
+    PositionComponent other, {
+    bool inverted = false,
+  }) {
     var normal = Vector2.zero();
     var depth = double.maxFinite;
     var axis = Vector2.zero();
@@ -308,9 +273,9 @@ mixin BlockMovementCollision on Movement {
   }
 
   ({Vector2 normal, double depth}) _intersectCircles(
-      CircleHitbox shapeA,
-      CircleHitbox shapeB,
-      ) {
+    CircleHitbox shapeA,
+    CircleHitbox shapeB,
+  ) {
     var normal = Vector2.zero();
     var depth = double.maxFinite;
 
@@ -324,9 +289,9 @@ mixin BlockMovementCollision on Movement {
   }
 
   ShapeHitbox? _getCollisionShapeHitbox(
-      Iterable<ShapeHitbox> shapeHitboxes,
-      Set<Vector2> intersectionPoints,
-      ) {
+    Iterable<ShapeHitbox> shapeHitboxes,
+    Set<Vector2> intersectionPoints,
+  ) {
     if (shapeHitboxes.isEmpty || intersectionPoints.isEmpty) {
       return null;
     }

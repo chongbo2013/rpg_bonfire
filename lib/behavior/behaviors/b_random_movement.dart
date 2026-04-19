@@ -1,4 +1,8 @@
-import 'package:bonfire/bonfire.dart';
+import 'package:bonfire/base/bonfire_game_interface.dart';
+import 'package:bonfire/base/game_component.dart';
+import 'package:bonfire/behavior/behavior.dart';
+import 'package:bonfire/mixins/random_movement.dart';
+
 class BRandomMovement extends Behavior {
   final double? speed;
   final double maxDistance;
@@ -7,9 +11,7 @@ class BRandomMovement extends Behavior {
   final bool checkDirectionWithRayCast;
   final bool updateAngle;
   final RandomMovementDirections allowDirections;
-  final Vector2? targetCenter;
-  final double targetCenterDistance;
-  Iterable<ShapeHitbox>? ignoreHitboxes;
+
   BRandomMovement({
     this.speed,
     this.maxDistance = 50,
@@ -18,9 +20,6 @@ class BRandomMovement extends Behavior {
     this.checkDirectionWithRayCast = false,
     this.updateAngle = false,
     this.allowDirections = RandomMovementDirections.all,
-     this.targetCenter,
-    this.targetCenterDistance = 60,
-    this.ignoreHitboxes,
     super.id,
   });
   @override
@@ -31,13 +30,10 @@ class BRandomMovement extends Behavior {
         speed: speed,
         maxDistance: maxDistance,
         minDistance: minDistance,
-        ignoreHitboxes: ignoreHitboxes,
         checkDirectionWithRayCast: checkDirectionWithRayCast,
         timeKeepStopped: timeKeepStopped,
         updateAngle: updateAngle,
         directions: allowDirections,
-        targetCenter: targetCenter,
-        targetCenterDistance: targetCenterDistance
       );
     }
     return true;

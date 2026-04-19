@@ -595,21 +595,6 @@ class TiledWorldBuilder {
     if (!(layer.visible ?? false)) {
       return;
     }
-    final layerIsAbove = layer.properties
-        ?.where(
-          (element) =>
-      element.name == 'above',
-    )
-        .isNotEmpty ??
-        false;
-    //是否需要视差
-    final layerIsNoParallax = layer.properties
-        ?.where(
-          (element) =>
-      element.name == 'layerIsNoParallax',
-    )
-        .isNotEmpty ??
-        false;
     _components.add(
       BackgroundImageGame(
         id: layer.id,
@@ -624,9 +609,6 @@ class TiledWorldBuilder {
         opacity: layer.opacity ?? 1,
         isBackground: countTileLayer == 0,
         priorityImage: countImageLayer,
-        layerIsAbove:layerIsAbove,
-          layerIsNoParallax:layerIsNoParallax
-
       ),
     );
   }

@@ -12,32 +12,29 @@ extension EnemyExtensions on Enemy {
     bool withPush = false,
     double? sizePush,
     Direction? direction,
-    bool onlyVisible =true,
     Future<SpriteAnimation>? animationRight,
     VoidCallback? execute,
     Vector2? centerOffset,
-    double? marginFromCenter,
-    GameComponent? targetPlayer
   }) {
     if (!checkInterval('attackMelee', interval, lastDt) || isDead) {
       return;
     }
 
-    final direct = targetPlayer==null?(gameRef.player != null
-        ? getDirectionToTarget(gameRef.player!)
-        : lastDirection):(getDirectionToTarget(targetPlayer));
+    final direct = direction ??
+        (gameRef.player != null
+            ? getDirectionToTarget(gameRef.player!)
+            : lastDirection);
+
     simpleAttackMeleeByDirection(
       damage: damage,
       direction: direct,
       size: size,
       id: id,
-        onlyVisible:onlyVisible,
       withPush: withPush,
       sizePush: sizePush,
       animationRight: animationRight,
       attackFrom: AttackOriginEnum.ENEMY,
       centerOffset: centerOffset,
-      marginFromCenter: marginFromCenter
     );
 
     execute?.call();
@@ -55,14 +52,10 @@ extension EnemyExtensions on Enemy {
     int interval = 1000,
     bool withCollision = true,
     bool useAngle = false,
-    bool enableVerifyByTime =false,
-    bool onlyVisible =true,
     ShapeHitbox? collision,
     VoidCallback? onDestroy,
     VoidCallback? execute,
-    Vector2? centerOffset,
     LightingConfig? lightingConfig,
-    GameComponent?  targetPlayer
   }) {
     if (!checkInterval('attackRange', interval, lastDt) || isDead) {
       return;
@@ -73,33 +66,28 @@ extension EnemyExtensions on Enemy {
         animation: animation,
         animationDestroy: animationDestroy,
         size: size,
-        enableVerifyByTime: enableVerifyByTime,
-        angle: targetPlayer!=null?getAngleToTarget(targetPlayer):getAngleToPlayer(),
+        angle: getAngleToPlayer(),
         id: id,
         speed: speed,
         damage: damage,
-        onlyVisible: onlyVisible,
         withDecorationCollision: withCollision,
         collision: collision,
         onDestroy: onDestroy,
         destroySize: destroySize,
         lightingConfig: lightingConfig,
         attackFrom: AttackOriginEnum.ENEMY,
-        centerOffset: centerOffset
       );
     } else {
-      final direct = targetPlayer==null?(gameRef.player != null
+      final direct = gameRef.player != null
           ? getDirectionToTarget(gameRef.player!)
-          : lastDirection):(getDirectionToTarget(targetPlayer));
+          : lastDirection;
       simpleAttackRangeByDirection(
         animationRight: animation,
         animationDestroy: animationDestroy,
         size: size,
         direction: direct,
         id: id,
-        onlyVisible: onlyVisible,
         speed: speed,
-        enableVerifyByTime: enableVerifyByTime,
         damage: damage,
         withCollision: withCollision,
         collision: collision,

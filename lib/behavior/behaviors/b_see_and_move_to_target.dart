@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:bonfire/bonfire.dart';
 
 class BSeeAndMoveToTarget extends Behavior {
@@ -10,9 +8,7 @@ class BSeeAndMoveToTarget extends Behavior {
   final Behavior? doElseBehavior;
   final double distance;
   final MovementAxis movementAxis;
-  bool? igoneTarget;//忽略target
-  bool? onlySeeScreen;//仅看屏屏幕可见
-  String _intervalKey = '';
+
   BSeeAndMoveToTarget({
     required this.target,
     required this.onClose,
@@ -21,20 +17,14 @@ class BSeeAndMoveToTarget extends Behavior {
     this.visionAngle,
     this.doElseBehavior,
     this.distance = 5,
-    this.igoneTarget =true,
-    this.onlySeeScreen =true,
     super.id,
-  }){
-    _intervalKey = 'seeAndMoveToTarget${Random().nextInt(10000)}';
-  }
+  });
   @override
   bool runAction(double dt, GameComponent comp, BonfireGameInterface game) {
     return BCanSee(
       target: target,
       radiusVision: radiusVision,
       visionAngle: visionAngle,
-      igoneTarget: igoneTarget,
-      onlySeeScreen: onlySeeScreen,
       doElseBehavior: BCustom(
         behavior: (dt, comp, game) {
           if (comp is Movement && doElseBehavior == null) {
@@ -51,26 +41,10 @@ class BSeeAndMoveToTarget extends Behavior {
           ),
           doBehavior: BAction(
             action: (dt, comp, game) {
-
-              if(comp is Movement) {
-                final playerDirection = comp.getDirectionToTarget(
-                  target,
-                );
-                comp.lastDirection = playerDirection;
-                if (comp.lastDirection.isHorizontal) {
-                  comp.lastDirectionHorizontal = comp.lastDirection;
-                }
-              }
-
               if (comp is Movement) {
-                if (comp.checkInterval(_intervalKey, 100, dt)) {
-                  comp.stopMove(forceIdle: true);
-                }
+                comp.stopMove();
               }
-
-              // print('comp'+target.toString());
-              onClose(dt, target);
-              //发送子弹
+              onClose(dt, comp);
             },
           ),
           doElseBehavior: BMoveToComponent(
