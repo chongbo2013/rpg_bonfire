@@ -1,5 +1,6 @@
 import 'package:bonfire/bonfire.dart';
 import 'package:example/shared/enemy/goblin.dart';
+import 'package:example/shared/interface/bar_life_component.dart';
 import 'package:example/shared/player/knight.dart';
 import 'package:flutter/material.dart';
 

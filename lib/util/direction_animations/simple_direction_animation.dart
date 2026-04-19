@@ -40,8 +40,6 @@ class SimpleDirectionAnimation {
   bool enabledFlipX;
   bool enabledFlipY;
 
-
-
   bool _isFlipHorizontally = false;
   bool _isFlipVertically = false;
 
